@@ -40,12 +40,14 @@ open http://localhost:8080/index.html
 ## 테스트와 평가
 
 ```bash
-./gradlew test                       # 모델·키·네트워크 없이 돈다 (현재 126개)
+./gradlew test                       # 모델·키·네트워크 없이 돈다 (현재 135개)
 open build/eval/offline-report.md    # 위 명령이 함께 만드는 평가 보고서
 
 # 유료 — 실제 모델·색인으로 조문 인용을 채점한다. 기본 test 에서는 빠져 있다.
 OPENAI_API_KEY_SKALA1=sk-... ./gradlew test -Peval --tests '*GoldenSetEvalTest*'
 ```
+
+규정 질문 4건을 검색·인용·보류 단계로 나눠 본 기록은 [`06_regulation_check.md`](docs/evaluation-plan/06_regulation_check.md)에 있다. 검색 결과에 없는 조문(§1)을 §17③ 과 같은 조문으로 통과시키던 인용 대조를 조문 경계 비교로 고쳤고, 회귀 테스트는 [`RegulationCheckTest`](src/test/java/com/inwoo/taxdesk/chat/RegulationCheckTest.java)다. 실모델 파일럿은 아직 실행하지 않았다.
 
 평가셋은 [`src/test/resources/golden.json`](src/test/resources/golden.json) 52건이다. 스키마와 검토 상태 정의는 [`GoldenSet.java`](src/main/java/com/inwoo/taxdesk/eval/GoldenSet.java).
 

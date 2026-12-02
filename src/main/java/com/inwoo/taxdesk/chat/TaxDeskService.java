@@ -746,13 +746,35 @@ public class TaxDeskService {
             if (cited.isBlank()) {
                 continue;
             }
-            boolean ok = allowed.stream().anyMatch(a -> a.contains(cited) || cited.contains(a));
+            boolean ok = allowed.stream().anyMatch(a -> sameArticle(a, cited) || sameArticle(cited, a));
             if (!ok) {
                 log.warn("회수되지 않은 조문을 인용했다: {} (허용: {})", m.group(1).trim(), allowed);
                 return UNGROUNDED;
             }
         }
         return answer;
+    }
+
+    /**
+     * {@code longer} 안에 {@code shorter} 가 <b>조문 경계에서</b> 들어 있는가.
+     * "§17③" ⊂ "§17③4호" 는 같은 조문의 세부 표기라 허용하지만, "§1" ⊂ "§17③" · "§14" ⊂ "§141" ·
+     * "§1" ⊂ "§1의2" 처럼 바로 뒤에 숫자나 '의'가 이어지면 다른 조문이다. 단순 포함으로 비교하던 때는
+     * 검색 목록에 없는 §1 인용이 §17③ 과 같다고 통과했다(RegulationCheckTest).
+     */
+    static boolean sameArticle(String longer, String shorter) {
+        for (int i = longer.indexOf(shorter); i >= 0; i = longer.indexOf(shorter, i + 1)) {
+            int end = i + shorter.length();
+            if (end == longer.length()) {
+                return true;
+            }
+            char last = shorter.charAt(shorter.length() - 1);
+            char next = longer.charAt(end);
+            // 조 번호(숫자)가 끝난 자리에서 숫자·'의'가 이어지면 다른 조다. 항(③)·호 뒤의 표기는 세부 표기다.
+            if (!Character.isDigit(last) || (!Character.isDigit(next) && next != '의')) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 이전 서명. 도구 조문 없이 검색 결과만으로 대조한다. */
